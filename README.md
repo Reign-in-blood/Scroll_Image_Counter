@@ -43,9 +43,28 @@ This is an unofficial community project, not affiliated with or endorsed by Civi
 
 The counter starts 120 px from the top and 180 px from the left. Drag its **Gallery Tracker** title to move it. Its position is saved locally in your browser and restored after a page refresh. Double-click the title to reset to the default position.
 
-## Notes
+## Collection compatibility
 
-For image collections, visit a collection listing first so the script can learn the displayed item count. When you open the collection, the cached total enables the progress bar and percentage. Totals are stored locally for up to 30 days, separately on each domain, and refreshed when the collection card is seen again. Abbreviated totals are marked with `~`. If no cached total is available, only the running image count is shown. Cached totals may be outdated or differ from the filtered gallery. No extra API requests are made.
+Civitai displays the total number of images on collection cards, but not on the individual collection page. The script therefore remembers the totals of image collections encountered while browsing.
+
+| How you open a collection | Image counter | Progress bar and percentage |
+| --- | --- | --- |
+| From a creator's **Collections** tab | Yes | Yes |
+| From Civitai's internal collection search results | Yes | Yes |
+| From a direct link to a previously encountered collection | Yes | Yes, if the cached total is still available |
+| From a direct link to an unknown collection | Yes | Not until its total has been learned |
+
+If you open a collection directly and the total is unavailable:
+
+1. Visit the collection creator's **Collections** tab, or find the collection using Civitai's internal search.
+2. Make sure the relevant collection card is loaded on the page.
+3. Return to the collection. The progress bar and percentage will appear automatically once the total has been saved.
+
+Totals are stored locally for up to 30 days, separately on civitai.com and civitai.red. They are refreshed when the collection card is encountered again, subject to the cache refresh interval. Abbreviated counts such as `2.8K` are displayed as approximate totals (`~2,800`). Cached totals may differ from the current or filtered image count.
+
+No additional network or API requests are made to retrieve collection totals.
+
+## Notes
 
 The counter estimates how many unique images have appeared in the page during the current browsing session, not your exact scroll position. Preloaded images and active filters can affect the estimate. A page refresh resets the count, and future Civitai interface changes may require an update.
 
