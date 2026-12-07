@@ -13,7 +13,7 @@ With the help of ChatGPT, I developed this small, non-intrusive userscript to ma
 ## Features
 
 - Automatically detects the total number of images in the creator's gallery.
-- Supports image collection pages, with a running image count when the total is unavailable.
+- Supports image collections and learns their total from collection cards viewed in a listing.
 - Counts unique image IDs as the gallery loads.
 - Displays the count, percentage, progress bar and estimated number of remaining images.
 - Resets when the gallery URL changes.
@@ -34,6 +34,7 @@ This is strictly a client-side quality-of-life enhancement designed to respect C
 - No additional requests to Civitai or its API.
 - No automated scrolling, downloading or interaction.
 - No external transmission of browsing data.
+- Collection IDs and displayed totals are cached locally in your browser.
 - No bypass of access restrictions or manipulation of site statistics.
 
 This is an unofficial community project, not affiliated with or endorsed by Civitai. On December 7, 2026, I contacted support@civitai.com by email to request confirmation that the script may be used and shared in accordance with Civitai's Terms of Service. A response is currently pending. Please follow Civitai's current rules when using the script.
@@ -44,7 +45,7 @@ The counter starts 120 px from the top and 180 px from the left. Drag its **Gall
 
 ## Notes
 
-Collection pages currently show the number of loaded images only, as their total image count is not reliably available in the page header. No extra API requests are made to retrieve it.
+For image collections, visit a collection listing first so the script can learn the displayed item count. When you open the collection, the cached total enables the progress bar and percentage. Totals are stored locally for up to 30 days, separately on each domain, and refreshed when the collection card is seen again. Abbreviated totals are marked with `~`. If no cached total is available, only the running image count is shown. Cached totals may be outdated or differ from the filtered gallery. No extra API requests are made.
 
 The counter estimates how many unique images have appeared in the page during the current browsing session, not your exact scroll position. Preloaded images and active filters can affect the estimate. A page refresh resets the count, and future Civitai interface changes may require an update.
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Civitai Gallery Tracker
 // @namespace    civitai-gallery-tracker
-// @version      1.4
+// @version      1.5
 // @description  A lightweight gallery progress counter for Civitai.
 // @author       Reign-in-blood
 // @homepageURL  https://github.com/Reign-in-blood/Scroll_Image_Counter
@@ -33,6 +33,96 @@
         }
 
         return null;
+    }
+
+    // Collection totals are learned from image collection cards already in the DOM.
+    const collectionCacheKey = 'cgt-collection-totals-v1';
+    const collectionCache = new Map();
+    const cacheLifetime = 30 * 24 * 60 * 60 * 1000;
+
+    function parseCollectionCount(text) {
+        const value = text.trim().replace(/[\s\u00a0\u202f]/g, '');
+        if (/^\d+$/.test(value) || /^\d{1,3}([,.]\d{3})+$/.test(value)) {
+            const total = Number(value.replace(/[,.]/g, ''));
+            return Number.isSafeInteger(total) ? { total, approximate: false } : null;
+        }
+        const abbreviated = value.match(/^(\d+(?:[.,]\d+)?)([kmb])$/i);
+        if (!abbreviated) return null;
+        const multiplier = { k: 1000, m: 1000000, b: 1000000000 };
+        const total = Math.round(Number(abbreviated[1].replace(',', '.')) *
+            multiplier[abbreviated[2].toLowerCase()]);
+        return Number.isSafeInteger(total) ? { total, approximate: true } : null;
+    }
+
+    function readCollectionCache() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(collectionCacheKey) || '{}');
+            for (const [id, entry] of Object.entries(saved || {})) {
+                if (/^\d+$/.test(id) && entry &&
+                    Number.isSafeInteger(entry.total) && entry.total >= 0 &&
+                    Number.isFinite(entry.updatedAt) &&
+                    Date.now() - entry.updatedAt < cacheLifetime &&
+                    (!collectionCache.has(id) || collectionCache.get(id).updatedAt < entry.updatedAt)) {
+                    collectionCache.set(id, entry);
+                }
+            }
+        } catch {
+            // In-memory counting remains available if local storage is blocked.
+        }
+    }
+
+    readCollectionCache();
+    window.addEventListener('storage', event => {
+        if (event.key === collectionCacheKey) readCollectionCache();
+    });
+
+    function learnCollectionTotals() {
+        const cards = document.querySelectorAll('a[href*="/collections/"]');
+        const now = Date.now();
+        let changed = false;
+        for (const card of cards) {
+            const id = card.pathname.match(/^\/collections\/(\d+)\/?$/)?.[1];
+            if (!id) continue;
+
+            // Ignore collections of models, posts or other non-image content.
+            const type = card.querySelector('[class*="_infoChip"]');
+            if (type?.textContent.trim().toLowerCase() !== 'images') continue;
+
+            // The grid icon identifies the item count, not the contributor count.
+            const icon = card.querySelector('svg.tabler-icon-layout-grid');
+            const label = icon?.parentElement?.querySelector('p');
+            if (!label) continue;
+            const parsed = parseCollectionCount(label.textContent);
+            if (!parsed) continue;
+
+            const previous = collectionCache.get(id);
+            if (!previous || previous.total !== parsed.total ||
+                previous.approximate !== parsed.approximate ||
+                now - previous.updatedAt > 60 * 60 * 1000) {
+                collectionCache.set(id, { ...parsed, updatedAt: now });
+                changed = true;
+            }
+        }
+        if (changed) {
+            // Merge entries from other tabs before saving and cap storage size.
+            readCollectionCache();
+            const entries = [...collectionCache.entries()]
+                .filter(([, entry]) => now - entry.updatedAt < cacheLifetime)
+                .sort((a, b) => b[1].updatedAt - a[1].updatedAt)
+                .slice(0, 1000);
+            collectionCache.clear();
+            for (const [id, entry] of entries) collectionCache.set(id, entry);
+            try {
+                localStorage.setItem(collectionCacheKey, JSON.stringify(Object.fromEntries(entries)));
+            } catch {
+                // Keep the learned totals in memory for the current page.
+            }
+        }
+    }
+
+    function getCollectionTotal(id) {
+        const entry = collectionCache.get(id);
+        return entry && Date.now() - entry.updatedAt < cacheLifetime ? entry : null;
     }
 
     // Floating panel with a draggable title bar.
@@ -164,7 +254,11 @@
     function update() {
         // Support creator galleries and individual collection pages.
         const isCreatorGallery = /^\/user\/[^/]+\/images\/?$/.test(location.pathname);
-        const isCollection = /^\/collections\/\d+\/?$/.test(location.pathname);
+        const collectionId = location.pathname.match(/^\/collections\/(\d+)\/?$/)?.[1];
+        const isCollection = Boolean(collectionId);
+
+        // Learn from collection cards on listing pages before hiding the counter.
+        if (!isCreatorGallery && !isCollection) learnCollectionTotals();
 
         if (!isCreatorGallery && !isCollection) {
             panel.style.display = 'none';
@@ -203,23 +297,28 @@
         panel.style.display = 'block';
         placePanel(position.top, position.left);
 
-        // Collection pages do not expose a verified total in their header.
-        const total = isCreatorGallery ? getTotalImages() : null;
+        // Collection totals come from previously viewed collection cards.
+        const cached = isCollection ? getCollectionTotal(collectionId) : null;
+        const total = isCreatorGallery ? getTotalImages() : cached?.total;
+        const approximatePrefix = cached?.approximate ? '~' : '';
+        count.title = cached ? 'Total from a previously viewed collection card; may be outdated.' : '';
 
         if (total > 0) {
             const percent = Math.min(loaded / total * 100, 100);
 
             count.textContent =
-                loaded.toLocaleString('en-US') + ' / ' + total.toLocaleString('en-US');
+                loaded.toLocaleString('en-US') + ' / ' + approximatePrefix + total.toLocaleString('en-US');
 
             progress.style.width = percent + '%';
 
             remaining.textContent =
-                percent.toFixed(1) + '% — ' + Math.max(0, total - loaded).toLocaleString('en-US') + ' remaining';
+                loaded > total && isCollection
+                    ? 'Cached total exceeded — revisit collection list'
+                    : approximatePrefix + percent.toFixed(1) + '% — ' + Math.max(0, total - loaded).toLocaleString('en-US') + ' remaining';
         } else {
             count.textContent = loaded.toLocaleString('en-US') + ' images';
             progress.style.width = '0%';
-            remaining.textContent = isCollection ? 'Collection total unavailable' : 'Total unavailable';
+            remaining.textContent = isCollection ? 'Visit collection list to learn total' : 'Total unavailable';
         }
     }
 
