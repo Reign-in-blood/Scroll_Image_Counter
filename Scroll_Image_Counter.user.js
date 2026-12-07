@@ -4,6 +4,7 @@
 // @version      1.5
 // @description  A lightweight gallery progress counter for Civitai.
 // @author       Reign-in-blood
+// @license      MIT
 // @homepageURL  https://github.com/Reign-in-blood/Scroll_Image_Counter
 // @supportURL   https://github.com/Reign-in-blood/Scroll_Image_Counter/issues
 // @updateURL    https://raw.githubusercontent.com/Reign-in-blood/Scroll_Image_Counter/master/Scroll_Image_Counter.user.js

@@ -95,3 +95,9 @@ No additional network or API requests are made to retrieve collection totals.
 The counter estimates how many unique images have appeared in the page during the current browsing session, not your exact scroll position. Preloaded images and active filters can affect the estimate. A page refresh resets the count, and future Civitai interface changes may require an update.
 
 Feedback and bug reports are welcome through [GitHub Issues](https://github.com/Reign-in-blood/Scroll_Image_Counter/issues).
+
+## License
+
+This project is released under the [MIT License](LICENSE). You are free to use, modify, and redistribute the code, including for commercial purposes, provided that the copyright and license notices are retained as required by the license.
+
+The license applies to this project's code and does not grant permission to bypass Civitai's Terms of Service or imply any affiliation with or endorsement by Civitai.
