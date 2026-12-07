@@ -1,6 +1,6 @@
 # Civitai Gallery Tracker
 
-A lightweight quality-of-life userscript for exploring artists' image galleries on Civitai.
+A lightweight quality-of-life userscript for exploring artists' image galleries and image collections on Civitai.
 
 ## Why?
 
@@ -13,6 +13,7 @@ With the help of ChatGPT, I developed this small, non-intrusive userscript to ma
 ## Features
 
 - Automatically detects the total number of images in the creator's gallery.
+- Supports image collection pages, with a running image count when the total is unavailable.
 - Counts unique image IDs as the gallery loads.
 - Displays the count, percentage, progress bar and estimated number of remaining images.
 - Resets when the gallery URL changes.
@@ -24,7 +25,7 @@ With the help of ChatGPT, I developed this small, non-intrusive userscript to ma
 1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
 2. [Install Civitai Gallery Tracker](https://raw.githubusercontent.com/Reign-in-blood/Scroll_Image_Counter/master/Scroll_Image_Counter.user.js).
 3. Confirm the installation in Tampermonkey.
-4. Open a creator's **Images** tab on civitai.com or civitai.red. The counter appears automatically.
+4. Open a creator's **Images** tab or an image collection on civitai.com or civitai.red. The counter appears automatically.
 
 ## Privacy and Terms of Service
 
@@ -42,6 +43,8 @@ This is an unofficial community project, not affiliated with or endorsed by Civi
 The counter starts 120 px from the top and 180 px from the left. Drag its **Gallery Tracker** title to move it. Its position is saved locally in your browser and restored after a page refresh. Double-click the title to reset to the default position.
 
 ## Notes
+
+Collection pages currently show the number of loaded images only, as their total image count is not reliably available in the page header. No extra API requests are made to retrieve it.
 
 The counter estimates how many unique images have appeared in the page during the current browsing session, not your exact scroll position. Preloaded images and active filters can affect the estimate. A page refresh resets the count, and future Civitai interface changes may require an update.
 

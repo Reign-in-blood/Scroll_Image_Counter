@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Civitai Gallery Tracker
 // @namespace    civitai-gallery-tracker
-// @version      1.3
+// @version      1.4
 // @description  A lightweight gallery progress counter for Civitai.
 // @author       Reign-in-blood
 // @homepageURL  https://github.com/Reign-in-blood/Scroll_Image_Counter
@@ -20,7 +20,7 @@
     const seen = new Set();
     let currentGallery = '';
 
-    // Read the total directly from the Images tab.
+    // Read the total directly from the creator's Images tab.
     function getTotalImages() {
         const badges = document.querySelectorAll('[class*="_tabCount"]');
 
@@ -162,14 +162,14 @@
     });
 
     function update() {
-        // Only show the panel on creator image galleries.
-        if (!/^\/user\/[^/]+\/images\/?$/.test(location.pathname)) {
+        // Support creator galleries and individual collection pages.
+        const isCreatorGallery = /^\/user\/[^/]+\/images\/?$/.test(location.pathname);
+        const isCollection = /^\/collections\/\d+\/?$/.test(location.pathname);
+
+        if (!isCreatorGallery && !isCollection) {
             panel.style.display = 'none';
             return;
         }
-
-        panel.style.display = 'block';
-        placePanel(position.top, position.left);
 
         // Reset when the gallery URL changes.
         const gallery = location.pathname + location.search;
@@ -191,8 +191,20 @@
                 }
             });
 
-        const total = getTotalImages();
         const loaded = seen.size;
+
+        // Collections can contain models or articles instead of images.
+        // Show the panel only once image cards have been detected.
+        if (isCollection && loaded === 0) {
+            panel.style.display = 'none';
+            return;
+        }
+
+        panel.style.display = 'block';
+        placePanel(position.top, position.left);
+
+        // Collection pages do not expose a verified total in their header.
+        const total = isCreatorGallery ? getTotalImages() : null;
 
         if (total > 0) {
             const percent = Math.min(loaded / total * 100, 100);
@@ -207,7 +219,7 @@
         } else {
             count.textContent = loaded.toLocaleString('en-US') + ' images';
             progress.style.width = '0%';
-            remaining.textContent = 'Total unavailable';
+            remaining.textContent = isCollection ? 'Collection total unavailable' : 'Total unavailable';
         }
     }
 
