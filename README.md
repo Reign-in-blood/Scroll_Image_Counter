@@ -16,6 +16,7 @@ With the help of ChatGPT, I developed this small, non-intrusive userscript to ma
 - Counts unique image IDs as the gallery loads.
 - Displays the count, percentage, progress bar and estimated number of remaining images.
 - Resets when the gallery URL changes.
+- Draggable counter with a locally remembered position (double-click the title to reset).
 - No configuration required.
 
 ## Installation
@@ -35,6 +36,10 @@ This is strictly a client-side quality-of-life enhancement designed to respect C
 - No bypass of access restrictions or manipulation of site statistics.
 
 This is an unofficial community project, not affiliated with or endorsed by Civitai. On December 7, 2026, I contacted support@civitai.com by email to request confirmation that the script may be used and shared in accordance with Civitai's Terms of Service. A response is currently pending. Please follow Civitai's current rules when using the script.
+
+## Moving the counter
+
+The counter starts 120 px from the top and 180 px from the left. Drag its **Gallery Tracker** title to move it. Its position is saved locally in your browser and restored after a page refresh. Double-click the title to reset to the default position.
 
 ## Notes
 

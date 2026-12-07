@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Civitai Gallery Tracker
 // @namespace    civitai-gallery-tracker
-// @version      1.2
+// @version      1.3
 // @description  A lightweight gallery progress counter for Civitai.
 // @author       Reign-in-blood
 // @homepageURL  https://github.com/Reign-in-blood/Scroll_Image_Counter
@@ -35,13 +35,13 @@
         return null;
     }
 
-    // Floating, non-interactive panel. Adjust bottom/right to reposition it.
+    // Floating panel with a draggable title bar.
     const panel = document.createElement('div');
 
     panel.style.cssText = `
         position: fixed;
-        bottom: 25px;
-        right: 25px;
+        top: 120px;
+        left: 180px;
         z-index: 99999;
         background: #161616ee;
         color: white;
@@ -56,7 +56,8 @@
     `;
 
     panel.innerHTML = `
-        <div style="font-weight:bold;color:#aaa">
+        <div id="cgt-drag" title="Drag to move; double-click to reset"
+            style="font-weight:bold;color:#aaa;pointer-events:auto;cursor:grab;user-select:none;touch-action:none">
             Gallery Tracker
         </div>
 
@@ -83,6 +84,83 @@
     const progress = panel.querySelector('#cgt-progress');
     const remaining = panel.querySelector('#cgt-remaining');
 
+    // Position preferences are stored locally, separately on each domain.
+    const defaultPosition = { top: 120, left: 180 };
+    const positionKey = 'cgt-panel-position-v1';
+    const handle = panel.querySelector('#cgt-drag');
+    let position = { ...defaultPosition };
+    let drag = null;
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(positionKey));
+        if (saved && Number.isFinite(saved.top) && Number.isFinite(saved.left)) {
+            position = { top: saved.top, left: saved.left };
+        }
+    } catch {
+        // The script still works if browser storage is unavailable.
+    }
+
+    function placePanel(top, left) {
+        const visible = panel.style.display !== 'none';
+        const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
+        const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
+
+        position = {
+            top: Math.max(0, visible ? Math.min(top, maxTop) : top),
+            left: Math.max(0, visible ? Math.min(left, maxLeft) : left)
+        };
+        panel.style.top = position.top + 'px';
+        panel.style.left = position.left + 'px';
+    }
+
+    function savePosition() {
+        try {
+            localStorage.setItem(positionKey, JSON.stringify(position));
+        } catch {
+            // Moving the panel remains possible without persistent storage.
+        }
+    }
+
+    placePanel(position.top, position.left);
+
+    handle.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || drag) return;
+        const rect = panel.getBoundingClientRect();
+        drag = {
+            id: event.pointerId,
+            x: event.clientX - rect.left,
+            y: event.clientY - rect.top
+        };
+        handle.setPointerCapture(event.pointerId);
+        handle.style.cursor = 'grabbing';
+        event.preventDefault();
+    });
+
+    handle.addEventListener('pointermove', event => {
+        if (!drag || drag.id !== event.pointerId) return;
+        placePanel(event.clientY - drag.y, event.clientX - drag.x);
+    });
+
+    function stopDrag(event) {
+        if (!drag || drag.id !== event.pointerId) return;
+        drag = null;
+        handle.style.cursor = 'grab';
+        savePosition();
+    }
+
+    handle.addEventListener('pointerup', stopDrag);
+    handle.addEventListener('pointercancel', stopDrag);
+    handle.addEventListener('lostpointercapture', stopDrag);
+
+    handle.addEventListener('dblclick', () => {
+        placePanel(defaultPosition.top, defaultPosition.left);
+        savePosition();
+    });
+
+    window.addEventListener('resize', () => {
+        placePanel(position.top, position.left);
+    });
+
     function update() {
         // Only show the panel on creator image galleries.
         if (!/^\/user\/[^/]+\/images\/?$/.test(location.pathname)) {
@@ -91,6 +169,7 @@
         }
 
         panel.style.display = 'block';
+        placePanel(position.top, position.left);
 
         // Reset when the gallery URL changes.
         const gallery = location.pathname + location.search;
