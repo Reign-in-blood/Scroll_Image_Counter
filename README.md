@@ -2,6 +2,8 @@
 
 A lightweight quality-of-life userscript for exploring artists' image galleries and image collections on Civitai.
 
+**Unofficial community project. Not affiliated with or endorsed by Civitai. Use at your own risk.** See [Privacy and Terms of Service](#privacy-and-terms-of-service) for details and Civitai Support's response.
+
 ## Why?
 
 If, like me, you enjoy spending hours exploring artists' galleries on Civitai, you've probably opened a creator's page with over 10,000 images and wondered, after several minutes of scrolling: how far have I actually got? 100 images? 500? 1,000? Am I even halfway through?
@@ -37,7 +39,31 @@ This is strictly a client-side quality-of-life enhancement designed to respect C
 - Collection IDs and displayed totals are cached locally in your browser.
 - No bypass of access restrictions or manipulation of site statistics.
 
-This is an unofficial community project, not affiliated with or endorsed by Civitai. On December 7, 2026, I contacted support@civitai.com by email to request confirmation that the script may be used and shared in accordance with Civitai's Terms of Service. A response is currently pending. Please follow Civitai's current rules when using the script.
+### Disclaimer
+
+**This is an independent, unofficial community project. It is not affiliated with, endorsed, certified, or officially approved by Civitai. Use it at your own risk and always comply with [Civitai's Terms of Service](https://civitai.com/content/tos).**
+
+As an active Civitai user who has invested considerable time creating content and organizing collections containing tens of thousands of images, my sole objective is to improve the browsing experience without negatively impacting Civitai, its users, or anyone's account. Respecting the platform's Terms of Service is a priority.
+
+### Civitai Support response — December 7, 2026
+
+Before promoting the script to the community, I contacted support@civitai.com by email to explain its purpose, provide the GitHub repository for reference, and ask whether its use and distribution were permitted.
+
+Civitai Support replied on the same day and clarified that:
+
+- Civitai does not review or certify third-party scripts or browser extensions and therefore cannot provide official approval for this script.
+- Third-party tools are used at the user's own risk.
+- If the script is shared, it must be clearly identified as an independent project, not affiliated with or endorsed by Civitai, and must stay within the site's Terms of Service.
+
+This response is not an official authorization or a guarantee of compliance. The project is designed to respect the Terms of Service, and users remain responsible for their use of it.
+
+### Native feature suggestion
+
+My initiative is purely about quality of life (QoL). In my email, I also explicitly invited Civitai to adopt, adapt, or integrate the image progress counter directly into the platform as a native feature.
+
+Civitai Support confirmed in its reply that the idea of a "loaded / total" image counter for galleries and collections had been passed along to its product team as a feature suggestion.
+
+I would be delighted to see this functionality become part of Civitai itself, making the userscript unnecessary. There is currently no commitment from Civitai to implement it.
 
 ## Moving the counter
 
