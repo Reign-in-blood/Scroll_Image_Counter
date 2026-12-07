@@ -34,7 +34,7 @@ This is strictly a client-side quality-of-life enhancement designed to respect C
 - No external transmission of browsing data.
 - No bypass of access restrictions or manipulation of site statistics.
 
-This is an unofficial community project, not affiliated with or endorsed by Civitai. Official confirmation of Terms of Service compliance has not been established. Please follow Civitai's current rules when using the script.
+This is an unofficial community project, not affiliated with or endorsed by Civitai. On December 7, 2026, I contacted support@civitai.com by email to request confirmation that the script may be used and shared in accordance with Civitai's Terms of Service. A response is currently pending. Please follow Civitai's current rules when using the script.
 
 ## Notes
 
