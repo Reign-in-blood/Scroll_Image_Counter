@@ -1,6 +1,6 @@
 # Civitai Gallery Tracker
 
-A lightweight quality-of-life userscript for exploring artists' image galleries and image collections on Civitai.
+A lightweight quality-of-life userscript for exploring artists' image and video galleries, as well as image collections, on Civitai.
 
 **Unofficial community project. Not affiliated with or endorsed by Civitai. Use at your own risk.** See [Privacy and Terms of Service](#privacy-and-terms-of-service) for details and Civitai Support's response.
 
@@ -14,10 +14,11 @@ With the help of ChatGPT, I developed this small, non-intrusive userscript to ma
 
 ## Features
 
-- Automatically detects the total number of images in the creator's gallery.
+- Automatically detects the total number of images or videos in the corresponding creator tab.
+- Supports both **Images** and **Videos** galleries, with independent progress counters when switching between tabs.
 - Supports image collections and learns their total from collection cards viewed in a listing.
-- Counts unique image IDs as the gallery loads.
-- Displays the count, percentage, progress bar and estimated number of remaining images.
+- Counts unique media IDs as the gallery loads, including video thumbnails.
+- Displays the count, percentage, progress bar and estimated number of remaining items.
 - Resets when the gallery URL changes.
 - Draggable counter with a locally remembered position (double-click the title to reset).
 - No configuration required.
@@ -27,7 +28,7 @@ With the help of ChatGPT, I developed this small, non-intrusive userscript to ma
 1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
 2. [Install Civitai Gallery Tracker](https://raw.githubusercontent.com/Reign-in-blood/Scroll_Image_Counter/master/Scroll_Image_Counter.user.js).
 3. Confirm the installation in Tampermonkey.
-4. Open a creator's **Images** tab or an image collection on civitai.com or civitai.red. The counter appears automatically.
+4. Open a creator's **Images** or **Videos** tab, or an image collection on civitai.com or civitai.red. The counter appears automatically.
 
 ## Privacy and Terms of Service
 
@@ -69,6 +70,10 @@ I would be delighted to see this functionality become part of Civitai itself, ma
 
 The counter starts 120 px from the top and 180 px from the left. Drag its **Gallery Tracker** title to move it. Its position is saved locally in your browser and restored after a page refresh. Double-click the title to reset to the default position.
 
+## Creator gallery compatibility
+
+Both `/user/<username>/images` and `/user/<username>/videos` are supported. The script reads the total from the corresponding profile tab and counts unique loaded media cards. Switching between Images and Videos resets the count; progress is never combined across tabs. Video cards are counted even when represented by a thumbnail rather than a playing video.
+
 ## Collection compatibility
 
 Civitai displays the total number of images on collection cards, but not on the individual collection page. The script therefore remembers the totals of image collections encountered while browsing.
@@ -86,13 +91,13 @@ If you open a collection directly and the total is unavailable:
 2. Make sure the relevant collection card is loaded on the page.
 3. Return to the collection. The progress bar and percentage will appear automatically once the total has been saved.
 
-Totals are stored locally for up to 30 days, separately on civitai.com and civitai.red. They are refreshed when the collection card is encountered again, subject to the cache refresh interval. Abbreviated counts such as `2.8K` are displayed as approximate totals (`~2,800`). Cached totals may differ from the current or filtered image count.
+Totals are stored locally for up to 30 days, separately on civitai.com and civitai.red. They are refreshed when the collection card is encountered again, subject to the cache refresh interval. Abbreviated counts such as `2.8K` are displayed as approximate totals (`~2,800`). Cached totals may differ from the current or filtered image count. Collection support remains limited to image collections.
 
 No additional network or API requests are made to retrieve collection totals.
 
 ## Notes
 
-The counter estimates how many unique images have appeared in the page during the current browsing session, not your exact scroll position. Preloaded images and active filters can affect the estimate. A page refresh resets the count, and future Civitai interface changes may require an update.
+The counter estimates how many unique images or videos have appeared in the page during the current browsing session, not your exact scroll position. Preloaded images and active filters can affect the estimate. A page refresh resets the count, and future Civitai interface changes may require an update.
 
 Feedback and bug reports are welcome through [GitHub Issues](https://github.com/Reign-in-blood/Scroll_Image_Counter/issues).
 

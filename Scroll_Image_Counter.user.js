@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Civitai Gallery Tracker
 // @namespace    civitai-gallery-tracker
-// @version      1.5
-// @description  A lightweight gallery progress counter for Civitai.
+// @version      1.6
+// @description  A lightweight progress counter for Civitai image and video galleries and image collections.
 // @author       Reign-in-blood
 // @license      MIT
 // @homepageURL  https://github.com/Reign-in-blood/Scroll_Image_Counter
@@ -21,15 +21,19 @@
     const seen = new Set();
     let currentGallery = '';
 
-    // Read the total directly from the creator's Images tab.
-    function getTotalImages() {
+    // Read the total from the matching creator tab, never from another media tab.
+    function getTotalMedia(mediaTab) {
         const badges = document.querySelectorAll('[class*="_tabCount"]');
 
         for (const badge of badges) {
             const tab = badge.closest('a, button, [role="tab"]');
+            if (!tab) continue;
 
-            if (tab && /^images\s*\d/i.test(tab.textContent.trim())) {
-                return Number(badge.textContent.replace(/\D/g, ''));
+            const label = tab.textContent.trim().toLowerCase();
+            const value = badge.textContent.trim();
+            if (label === (mediaTab + value).toLowerCase() ||
+                label.replace(/\s+/g, '') === (mediaTab + value).toLowerCase().replace(/\s+/g, '')) {
+                return parseCollectionCount(value);
             }
         }
 
@@ -253,8 +257,10 @@
     });
 
     function update() {
-        // Support creator galleries and individual collection pages.
-        const isCreatorGallery = /^\/user\/[^/]+\/images\/?$/.test(location.pathname);
+        // Support both creator media tabs and individual collection pages.
+        const mediaTab = location.pathname.match(/^\/user\/[^/]+\/(images|videos)\/?$/)?.[1];
+        const isCreatorGallery = Boolean(mediaTab);
+        const isVideoGallery = mediaTab === 'videos';
         const collectionId = location.pathname.match(/^\/collections\/(\d+)\/?$/)?.[1];
         const isCollection = Boolean(collectionId);
 
@@ -274,7 +280,8 @@
             currentGallery = gallery;
         }
 
-        // Count unique image IDs already present in the page.
+        // Both creator tabs use the same media cards and /images/ detail links.
+        // Count unique media IDs, including video cards shown as image thumbnails.
         document.querySelectorAll('a[href*="/images/"]')
             .forEach(link => {
                 const id = link.pathname.match(
@@ -300,8 +307,9 @@
 
         // Collection totals come from previously viewed collection cards.
         const cached = isCollection ? getCollectionTotal(collectionId) : null;
-        const total = isCreatorGallery ? getTotalImages() : cached?.total;
-        const approximatePrefix = cached?.approximate ? '~' : '';
+        const totalInfo = isCreatorGallery ? getTotalMedia(mediaTab) : cached;
+        const total = totalInfo?.total;
+        const approximatePrefix = totalInfo?.approximate ? '~' : '';
         count.title = cached ? 'Total from a previously viewed collection card; may be outdated.' : '';
 
         if (total > 0) {
@@ -315,9 +323,9 @@
             remaining.textContent =
                 loaded > total && isCollection
                     ? 'Cached total exceeded — revisit collection list'
-                    : approximatePrefix + percent.toFixed(1) + '% — ' + Math.max(0, total - loaded).toLocaleString('en-US') + ' remaining';
+                    : approximatePrefix + percent.toFixed(1) + '% — ' + Math.max(0, total - loaded).toLocaleString('en-US') + (isVideoGallery ? ' videos remaining' : ' remaining');
         } else {
-            count.textContent = loaded.toLocaleString('en-US') + ' images';
+            count.textContent = loaded.toLocaleString('en-US') + (isVideoGallery ? ' videos' : ' images');
             progress.style.width = '0%';
             remaining.textContent = isCollection ? 'Visit collection list to learn total' : 'Total unavailable';
         }
